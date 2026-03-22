@@ -1,0 +1,196 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+
+\geometry{a4paper, margin=1in}
+
+\title{\textbf{TrustFirst Finance - Feature Documentation}}
+\author{Team 24 - DevHack 7.0}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section*{Introduction}
+This document provides a detailed breakdown of every feature implemented in \textbf{TrustFirst Finance}, explaining the user flow, underlying logic, and technical details.
+
+\hrule
+
+\section{Core Architecture}
+\textbf{Philosophy}: "Your Data, Your Device."
+\begin{itemize}
+    \item \textbf{Local Storage}: All data (transactions, profiles, budgets) is stored locally using \texttt{AsyncStorage}. We do not send financial data to any cloud database.
+    \item \textbf{AI Privacy}: When using AI features (Chat/Confidence Meter), only the specific necessary context (anonymized) is sent to the LLM for processing.
+\end{itemize}
+
+\section{Home Dashboard}
+The central command center for financial health.
+
+\begin{itemize}
+    \item \textbf{Wallet Card}: Displays "Total Balance" alongside a breakdown of "Physical Cash" vs "Bank/UPI".
+    \item \textbf{Real-Time Savings}: Shows calculated savings (\textit{Total Balance - Monthly Expenses}). If income is set, it also shows the savings percentage.
+    \item \textbf{Spending Pace}:
+    \begin{itemize}
+        \item \textbf{Actual}: What you have spent Today, This Week, and This Month.
+        \item \textbf{Projected}: AI-driven projection of what you \textit{will} spend by end of week/month based on current habits.
+    \end{itemize}
+    \item \textbf{Smart Alerts}:
+    \begin{itemize}
+        \item \textbf{Low Cash}: Warns if physical cash drops below your safety limit.
+        \item \textbf{Overspending}: Warns if today's spending exceeds your daily average.
+    \end{itemize}
+    \item \textbf{Quick Actions}: 2x4 grid giving instant access to all tools (UPI, Cash, Goals, Budgets, etc.).
+\end{itemize}
+
+\section{Transaction Methods}
+
+\subsection{Manual Expense (Cash)}
+\begin{itemize}
+    \item \textbf{Purpose}: Log physical cash spending instantly.
+    \item \textbf{Features}:
+    \begin{itemize}
+        \item Custom Category selection.
+        \item \textbf{Backdating}: Ability to add transactions for past dates.
+        \item \textbf{Notes}: Add optional descriptions.
+    \end{itemize}
+    \item \textbf{Logic}: Instantly deducts from the "Cash" wallet balance.
+\end{itemize}
+
+\subsection{UPI Simulator (Digital)}
+\begin{itemize}
+    \item \textbf{Purpose}: Simulate the authentic UPI payment experience without real banking.
+    \item \textbf{Features}:
+    \begin{itemize}
+        \item \textbf{Merchant Learning}: Remembers categories for merchants (e.g., "Starbucks" $\rightarrow$ "Food"). Next time you pay "Starbucks", it auto-selects "Food".
+        \item \textbf{Bill Splitting Prompt}: After a large payment, asks if you want to split this bill with friends.
+        \item \textbf{Auto-Bill Deduction}: If paying a known bill (e.g., "Netflix"), it asks to mark that specific bill as Paid for the month.
+    \end{itemize}
+    \item \textbf{Logic}: Deducts from the "Bank" wallet balance.
+\end{itemize}
+
+\subsection{SMS Scanner (Simulation)}
+\begin{itemize}
+    \item \textbf{Purpose}: Detect transactions from bank SMS alerts.
+    \item \textbf{Implementation}:
+    \begin{itemize}
+        \item Since we cannot read real SMS on Expo Go, we implemented a \textbf{Realistic Simulation}.
+        \item \textbf{Batch Scanning}: Detects 1-3 random transactions at once (e.g., Uber, Zomato, Amazon, Rent).
+        \item \textbf{One-Tap Log}: "Add All" button to add multiple detected transactions to your ledger instantly.
+    \end{itemize}
+\end{itemize}
+
+\section{Financial Intelligence (AI)}
+
+\subsection{Confidence Meter}
+\textit{The "Can I afford this?" Tool.}
+\begin{itemize}
+    \item \textbf{Input}: User enters Item Name (e.g., "Sony Headphones") and Price (e.g., "5000").
+    \item \textbf{4-Factor Analysis}:
+    \begin{enumerate}
+        \item \textbf{Budget Impact}: Does this breach your category limits?
+        \item \textbf{Cash Safety}: Will this leave you with enough emergency cash?
+        \item \textbf{Commitment Strain}: Do you have upcoming bills (Rent/SIP) that this money is needed for?
+        \item \textbf{Spending Pace}: Are you already overspending this month?
+    \end{enumerate}
+    \item \textbf{Output}: A score (0-100\%) and a verdict (Safe / Caution / Unsafe).
+    \item \textbf{AI Opinion}: "Ask AI" button gets a sarcastic/witty second opinion from the LLM.
+\end{itemize}
+
+\subsection{TrustFirst AI Strategist}
+\textit{Your Monthly Health Check-up.}
+\begin{itemize}
+    \item \textbf{Function}: Generates a comprehensive report on your financial status.
+    \item \textbf{Analysis Includes}:
+    \begin{itemize}
+        \item \textbf{Savings Rate}: Are you saving enough (50/30/20 rule)?
+        \item \textbf{Fixed Cost Ratio}: Are your bills too high for your income?
+        \item \textbf{Discretionary Spending}: Are you spending too much on "Wants"?
+        \item \textbf{Safety Net}: Do you have enough cash coverage for bills?
+        \item \textbf{Investment Check}: Are you investing (SIPs) at all?
+    \end{itemize}
+    \item \textbf{Output}: A Markdown-formatted report with actionable advice.
+\end{itemize}
+
+\subsection{AI Chat Assistant}
+\begin{itemize}
+    \item \textbf{Context-Aware}: The chatbot knows your current balance, recent transactions, and income.
+    \item \textbf{Capabilities}: Ask "How much did I spend on food?", "Can I afford a trip?", or "Roast my spending."
+    \item \textbf{Privacy}: Context is injected into the system prompt anonymously.
+\end{itemize}
+
+\section{Budgeting \& Goals}
+
+\subsection{Category Budgets}
+\begin{itemize}
+    \item \textbf{Visuals}: Progress bars showing \texttt{Spent / Limit} for each category (Food, Travel, etc.).
+    \item \textbf{Color Coding}: Green (Safe), Orange (Warning $>$ 80\%), Red (Exceeded).
+    \item \textbf{AI Auto-Allocation}:
+    \begin{itemize}
+        \item Calculates "Disposable Income" (\textit{Income - Bills - SIPs}).
+        \item Automatically distributes this remaining amount into category budgets based on the \textbf{50/30/20 rule} (50\% Needs, 30\% Wants, 20\% Savings).
+    \end{itemize}
+\end{itemize}
+
+\subsection{Savings Goals}
+\begin{itemize}
+    \item \textbf{Purpose}: Track progress for specific targets (e.g., "New Laptop", "Goa Trip").
+    \item \textbf{Visuals}: Circular progress rings showing percentage achieved.
+    \item \textbf{Actions}: "Add Funds" moves money from your generic savings to this specific goal.
+\end{itemize}
+
+\section{Utilities \& Tools}
+
+\subsection{Commitments (Bills \& SIPs)}
+\begin{itemize}
+    \item \textbf{Tracking}: Manage recurring payments (Rent, Netflix, SIPs).
+    \item \textbf{Countdown}: Shows "Due in X days" or "Overdue".
+    \item \textbf{Payment}: "Mark Paid" button instantly deducts the amount from your wallet and updates the status.
+    \item \textbf{Editing}: Modify due dates and amounts on the fly.
+\end{itemize}
+
+\subsection{Split Bills (Splitwise Integration)}
+\begin{itemize}
+    \item \textbf{Expense Sharing}: Log expenses shared with friends.
+    \item \textbf{Split Modes}:
+    \begin{itemize}
+        \item \textbf{Equal}: 50/50 split.
+        \item \textbf{Custom}: Define exact amounts (e.g., "Friend owes 300 of 1000").
+    \end{itemize}
+    \item \textbf{Debt Tracking}: Dashboard shows "You Owe" vs "Owed to You".
+    \item \textbf{Settlement}: "Settle Up" button clears debts.
+\end{itemize}
+
+\subsection{Statistics}
+\begin{itemize}
+    \item \textbf{Visualization}:
+    \begin{itemize}
+        \item \textbf{Pie Chart}: Visual breakdown of expenses by category.
+        \item \textbf{Bar Chart}: Income vs Expense comparison.
+    \end{itemize}
+    \item \textbf{Filters}: View data by "This Month", "Last Month", or "All Time".
+    \item \textbf{Swipeable}: Smooth gesture navigation between charts.
+\end{itemize}
+
+\subsection{Profile \& Settings}
+\begin{itemize}
+    \item \textbf{Personal Details}: Edit Name, Income, and Safe Cash Limit.
+    \item \textbf{Theme}: Toggle Dark/Light mode.
+    \item \textbf{Data Management}: Logout (clears session, keeps data) or Reset Data.
+\end{itemize}
+
+\section{Security Features}
+\begin{itemize}
+    \item \textbf{Auth}: Simple but secure Pin/Password login.
+    \item \textbf{Multi-User}: Supports multiple users on the same device (isolated data buckets).
+    \item \textbf{Session}: Auto-logout capability.
+\end{itemize}
+
+\vfill
+\centerline{\textit{Documentation generated for DevHack 7.0 - Team 24}}
+
+\end{document}
